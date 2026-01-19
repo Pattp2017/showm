@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Show do Milhão - Fundamentos de Segurança</title>
+  <link rel="stylesheet" href="style.css?v=1759853971">
+  <script>
+  // Boot de emergência: garante que o botão 'Iniciar Jogo' sempre funcione
+  window.__BOOT__ = function() {
+    try {
+      if (typeof window._startImpl === 'function') return window._startImpl();
+      if (typeof window.start === 'function' && window.start !== window.__BOOT__) return window.start();
+      // Se app.js ainda não carregou, tenta depois do DOM pronto
+      document.addEventListener('DOMContentLoaded', function retry() {
+        if (typeof window._startImpl === 'function') return window._startImpl();
+        if (typeof window.start === 'function' && window.start !== window.__BOOT__) return window.start();
+        alert('Não foi possível iniciar o jogo. Verifique se o app.js carregou e se abriu via http:// (não file://).');
+      }, { once: true });
+    } catch(e) {
+      console.error('Falha ao iniciar:', e);
+      alert('Erro ao iniciar: ' + e.message);
+    }
+  };
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="title">Show do Milhão — Fundamentos de Segurança</h1>
+    <div class="controls">
+      <button id="themeToggle" aria-label="Alternar tema">Tema</button>
+      <button id="fullscreenBtn" aria-label="Tela cheia">Tela Cheia</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Painel de Configurações -->
+    <section id="setup" class="card">
+      <h2>Configurações do Jogo</h2>
+      <div class="grid">
+        <label>Quantidade de perguntas
+          <input id="qtdPerguntas" type="number" min="1" max="30" value="10">
+        </label>
+        <label>Quantidade de pulos
+          <input id="qtdCartasPular" type="number" min="0" max="10" value="2">
+        </label>
+        <label>Quantidade de universitários
+          <input id="qtdUniversitarios" type="number" min="0" max="10" value="3">
+        </label>
+      </div>
+
+      <div class="students-wrap">
+        <details class="students" open>
+          <summary class="students-summary"><span>Adicionar nomes dos alunos (um por linha)</span></summary>
+          <textarea id="alunos" rows="6" placeholder="Um nome por linha"></textarea>
+          <div class="muted">No início do jogo será feito o sorteio dos universitários a partir desta lista.</div>
+        </details>
+        <button id="startBtn" class="primary" type="button" onclick="__BOOT__()">Iniciar Jogo</button>
+      </div>
+    </section>
+
+    <!-- Painel do Jogo -->
+    <section id="game" class="card hidden" aria-live="polite">
+      <div class="statusbar">
+        <div class="step">Pergunta <span id="stepNow">1</span>/<span id="stepTotal">10</span></div>
+        <div class="lifelines">
+          <button id="btnPular" class="pill" title="Pular a pergunta">Pular <span id="pularesRestantes" class="badge">2</span></button>
+          <button id="btnCartas" class="pill" title="Usar cartas">Cartas</button>
+          <button id="btnUniversitarios" class="pill" title="Consultar universitários">Universitários</button>
+        </div>
+      </div>
+
+      <div id="unisSorteados" class="unis-line muted"></div>
+
+      <h2 id="pergunta" class="question"></h2>
+
+      <div id="opcoes" class="options" role="group" aria-label="Alternativas">
+        <!-- opções geradas via JS -->
+      </div>
+
+      <div id="universitariosBox" class="uni hidden" role="status"></div>
+
+      <div class="nav">
+        <button id="btnConfirmar" class="primary" disabled>Confirmar</button>
+        <button id="btnProxima" class="primary">Próxima</button>
+        <button id="btnReiniciar" class="secondary hidden">Reiniciar</button>
+      </div>
+    </section>
+
+    <!-- Overlay de Perda -->
+    <div id="loseOverlay" class="lose-overlay hidden" role="alert" aria-live="assertive">
+      VOCÊ PERDEU TUDO!!!!
+    </div>
+
+    <!-- Modal genérico -->
+    <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal card">
+        <div id="modalContent"></div>
+        <div class="modal-actions">
+          <button id="modalClose" class="secondary">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="sobre">
+      <p><strong>Referência:</strong> Profª Pat.</p>
+      <p><strong>Objetivo:</strong> revisar e gamificar os Fundamentos de Segurança de Software (LGPD, CIA, autenticação, criptografia, ameaças e defesas).</p>
+    </div>
+  </footer>
+
+  <script src="app.js?v=1759853971"></script>
+</body>
+</html>
